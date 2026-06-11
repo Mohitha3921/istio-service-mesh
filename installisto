@@ -1,0 +1,28 @@
+curl -L https://istio.io/downloadIstio | sh -
+
+cd istio-*
+
+export PATH=$PWD/bin:$PATH
+
+istioctl version
+
+istioctl install --set profile=minimal -y
+
+kubectl get ns
+
+kubectl get pods -n istio-system
+
+#creating namespace
+kubectl create namespace demo
+
+#Enable automatic sidecar injection:
+kubectl label namespace demo istio-injection=enabled
+
+kubectl get ns --show-labels
+
+#Deploy Bookinfo app:
+kubectl apply -f samples/bookinfo/platform/kube/bookinfo.yaml -n demo
+
+kubectl get pods -n demo
+
+ kubectl describe pod productpage-v1-85664dccbc-fsstm -n demo

@@ -1,0 +1,47 @@
+# Install Prometheus
+kubectl apply -f samples/addons/prometheus.yaml
+
+# Install Kiali
+kubectl apply -f samples/addons/kiali.yaml
+
+---
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: kiali-gateway
+  namespace: istio-system
+
+spec:
+  selector:
+    istio: ingressgateway
+
+  servers:
+  - port:
+      number: 80
+      name: http
+      protocol: HTTP
+
+    hosts:
+    - "kiali.mohitha.store"
+
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: kiali
+  namespace: istio-system
+
+spec:
+  hosts:
+  - "kiali.mohitha.store"
+
+  gateways:
+  - kiali-gateway
+
+  http:
+  - route:
+    - destination:
+        host: kiali
+        port:
+          number: 20001
+    
